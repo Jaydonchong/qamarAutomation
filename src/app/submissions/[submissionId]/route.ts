@@ -156,11 +156,11 @@ export async function PATCH(request: Request, context: RouteContext) {
 					'reviewResult must be APPROVED or REJECTED.',
 				);
 			}
-			if (['PASSED', 'REJECTED', 'FAILED', 'CHANGES_REQUESTED'].includes(current.status)) {
+			if (!['IN_REVIEW', 'ESCALATED'].includes(current.status)) {
 				throw new HttpError(
 					409,
 					'INVALID_STATE',
-					'This submission cannot be reviewed in its current state.',
+					'Findings must be processed before reviewer action.',
 				);
 			}
 			const latest = await client.query(

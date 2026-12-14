@@ -11,6 +11,7 @@
 		"lint:fix": "eslint . --fix --max-warnings=0",
 		"lint:verify": "eslint . --max-warnings=0",
 		"typecheck:verify": "tsc --noEmit",
+		"test": "vitest run",
 		"db:setup": "sh database/setup-existing-volume.sh",
 		"prepare": "husky"
 	},
@@ -37,7 +38,8 @@
 		"lint-staged": "17.7.0",
 		"prettier": "3.10.3",
 		"typescript": "5.9.3",
-		"typescript-eslint": "8.75.0"
+		"typescript-eslint": "8.75.0",
+		"vitest": "^5.1.2"
 	},
 	"lint-staged": {
 		"*.{js,jsx,ts,tsx,mjs,cjs}": [

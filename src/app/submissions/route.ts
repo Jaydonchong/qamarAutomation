@@ -85,7 +85,6 @@ export async function POST(request: Request) {
 		});
 
 		await enqueueSubmissionScreening(submission.id);
-		submission.status = 'SCREENING';
 		return Response.json({ submission }, { status: 201 });
 	} catch (error) {
 		return jsonError(error);
