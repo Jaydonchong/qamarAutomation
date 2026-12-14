@@ -178,7 +178,8 @@ export async function PATCH(request: Request, context: RouteContext) {
 				`SELECT count(*) FILTER (WHERE severity = 'ABSOLUTE') AS absolute_count,
 				        count(*) FILTER (WHERE severity = 'FIX') AS fix_count,
 				        count(*) FILTER (WHERE severity = 'ESCALATE') AS escalation_count,
-				        count(*) FILTER (WHERE severity = 'ESCALATE' AND assigned_team = $2) AS assigned_escalation_count
+				        count(*) FILTER (WHERE severity = 'ESCALATE' AND assigned_team = $2) AS assigned_escalation_count,
+				        count(*) FILTER (WHERE severity = 'ESCALATE' AND assigned_team = $2 AND completed_at IS NULL) AS pending_assigned_escalation_count
 				 FROM findings WHERE screen_result_id = $1`,
 				[latest.rows[0].id, user.role],
 			);
@@ -204,6 +205,16 @@ export async function PATCH(request: Request, context: RouteContext) {
 					403,
 					'FORBIDDEN',
 					'This reviewer team has no assigned findings.',
+				);
+			}
+			if (
+				Number(counts.rows[0].escalation_count) > 0 &&
+				Number(counts.rows[0].pending_assigned_escalation_count) === 0
+			) {
+				throw new HttpError(
+					409,
+					'NO_PENDING_FINDINGS',
+					'All findings assigned to this reviewer team have already been reviewed.',
 				);
 			}
 			if (Number(counts.rows[0].escalation_count) === 0 && user.role !== 'COMPLIANCE') {

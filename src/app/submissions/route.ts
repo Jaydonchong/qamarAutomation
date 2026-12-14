@@ -24,13 +24,50 @@ export async function GET(request: Request) {
 			);
 		}
 
-		const submissions = await withUserTransaction(userId, async (client) => {
+		const submissions = await withUserTransaction(userId, async (client, user) => {
 			const { rows } = await client.query(
-				`SELECT id, title, channel, status, created_at AS "createdAt", updated_at AS "updatedAt"
-				 FROM submissions
-			 WHERE ($1::text IS NULL OR status = $1)
-			 ORDER BY created_at DESC, id DESC`,
-				[requestedStatus],
+				`SELECT s.id, s.title,
+				        CASE WHEN char_length(summary.content) > 160
+				             THEN substring(summary.content FROM 1 FOR 157) || '…'
+				             ELSE summary.content
+				        END AS description,
+				        s.channel, s.status, s.created_at AS "createdAt",
+				        s.updated_at AS "updatedAt",
+				        CASE
+				          WHEN s.status = 'IN_REVIEW' AND $2 = 'COMPLIANCE'
+				            AND NOT EXISTS (
+				              SELECT 1 FROM findings f
+				              WHERE f.screen_result_id = latest_screen.id
+				                AND f.severity IN ('ABSOLUTE', 'FIX', 'ESCALATE')
+				            ) THEN true
+				          WHEN s.status = 'ESCALATED' AND $2 IN ('SHARIAH', 'COMPLIANCE')
+				            AND EXISTS (
+				              SELECT 1 FROM findings f
+				              WHERE f.screen_result_id = latest_screen.id
+				                AND f.assigned_team = $2
+				                AND f.severity = 'ESCALATE'
+				                AND f.completed_at IS NULL
+				            )
+				            AND NOT EXISTS (
+				              SELECT 1 FROM findings f
+				              WHERE f.screen_result_id = latest_screen.id
+				                AND f.severity IN ('ABSOLUTE', 'FIX')
+				            ) THEN true
+				          ELSE false
+				        END AS "canReview"
+				 FROM submissions s
+			 LEFT JOIN LATERAL (
+			   SELECT id FROM screen_results
+			   WHERE submission_id = s.id
+			   ORDER BY created_at DESC, id DESC
+			   LIMIT 1
+			 ) latest_screen ON true
+			 LEFT JOIN LATERAL (
+			   SELECT regexp_replace(s.content, '[[:space:]]+', ' ', 'g') AS content
+			 ) summary ON true
+			 WHERE ($1::text IS NULL OR s.status = $1)
+			 ORDER BY s.created_at DESC, s.id DESC`,
+				[requestedStatus, user.role],
 			);
 			return rows;
 		});

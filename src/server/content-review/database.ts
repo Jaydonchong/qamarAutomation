@@ -27,7 +27,7 @@ export async function authenticateUser(
 		await client.query("SELECT set_config('app.auth_username', $1, true)", [username]);
 		const { rows } = await client.query<AuthenticatedUser>(
 			`SELECT id, username, role, region FROM users
-			 WHERE username = $1 AND password_hash = crypt($2, password_hash)`,
+			 WHERE username = $1 AND password_hash = extensions.crypt($2, password_hash)`,
 			[username, password],
 		);
 		await client.query('COMMIT');
