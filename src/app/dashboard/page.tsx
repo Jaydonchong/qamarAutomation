@@ -101,6 +101,8 @@ export default function DashboardPage() {
 				if (!isCurrent) return;
 				setToken(savedToken);
 				setUser(profile);
+				setIsReady(true);
+				setIsRefreshing(true);
 				setSubmissions(await fetchSubmissions(savedToken));
 			} catch (error) {
 				if (!isCurrent) return;
@@ -111,7 +113,10 @@ export default function DashboardPage() {
 				}
 				setPageError(errorMessage(error));
 			} finally {
-				if (isCurrent) setIsReady(true);
+				if (isCurrent) {
+					setIsReady(true);
+					setIsRefreshing(false);
+				}
 			}
 		}
 
