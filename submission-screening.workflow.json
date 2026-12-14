@@ -1,0 +1,125 @@
+{
+	"name": "Screen submission with AI agent",
+	"nodes": [
+		{
+			"parameters": {
+				"httpMethod": "POST",
+				"path": "submissions/:submissionId/findings",
+				"responseMode": "onReceived",
+				"options": {}
+			},
+			"id": "02a048e2-d10e-48b3-bf19-518f789fd858",
+			"name": "Screen submission webhook",
+			"type": "n8n-nodes-base.webhook",
+			"typeVersion": 2.1,
+			"position": [240, 300],
+			"webhookId": "5f0f20bc-d163-462d-8cc9-842ef25c69c5"
+		},
+		{
+			"parameters": {
+				"url": "=https://YOUR_API_BASE_URL/internal/submissions/{{ $('Screen submission webhook').item.json.params.submissionId }}/screening-input",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{
+							"name": "Authorization",
+							"value": "=Bearer YOUR_AUTOMATION_API_TOKEN"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "24bf61d1-96ae-493f-8849-cf3ca4c3fc8b",
+			"name": "Get submission",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.2,
+			"position": [480, 300]
+		},
+		{
+			"parameters": {
+				"source": "database",
+				"workflowId": {
+					"__rl": true,
+					"value": "dKcEhItRBNNqZY7",
+					"mode": "list",
+					"cachedResultName": "AI agent dKcEhItRBNNqZY7"
+				},
+				"workflowInputs": {
+					"mappingMode": "defineBelow",
+					"value": {
+						"submissionId": "={{ $('Screen submission webhook').item.json.params.submissionId }}",
+						"submission": "={{ $('Get submission').item.json }}"
+					},
+					"matchingColumns": [],
+					"schema": [],
+					"attemptToConvertTypes": false,
+					"convertFieldsToString": false
+				},
+				"options": {
+					"waitForSubWorkflow": true
+				}
+			},
+			"id": "a0dc606d-df8b-4cc2-9c15-278a5d4e13be",
+			"name": "Run review AI agent",
+			"type": "n8n-nodes-base.executeWorkflow",
+			"typeVersion": 1.2,
+			"position": [720, 300]
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "=https://YOUR_API_BASE_URL/submissions/{{ $('Screen submission webhook').item.json.params.submissionId }}/findings",
+				"sendBody": true,
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{
+							"name": "Authorization",
+							"value": "=Bearer YOUR_AUTOMATION_API_TOKEN"
+						}
+					]
+				},
+				"specifyBody": "json",
+				"jsonBody": "={{ { result: $json === null ? 'FAILED' : 'COMPLETED', findings: $json ?? [], metadata: { automation: 'n8n', automationRunId: String($execution.id) } } }}",
+				"options": {}
+			},
+			"id": "693015d4-2eb4-46ec-9471-2848f23cf3b4",
+			"name": "Post review results",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.2,
+			"position": [960, 300]
+		},
+		{
+			"parameters": {
+				"content": "Before activation, replace https://YOUR_API_BASE_URL in the HTTP Request nodes and set the automation bearer token. The Execute Sub-workflow node passes submissionId and submission to workflow dKcEhItRBNNqZY7; confirm that workflow accepts those input fields. The webhook returns immediately while screening runs.",
+				"height": 180,
+				"width": 420
+			},
+			"id": "5b47002d-4711-4168-a419-5b731e9a07ee",
+			"name": "Setup notes",
+			"type": "n8n-nodes-base.stickyNote",
+			"typeVersion": 1,
+			"position": [240, 40]
+		}
+	],
+	"connections": {
+		"Screen submission webhook": {
+			"main": [[{ "node": "Get submission", "type": "main", "index": 0 }]]
+		},
+		"Get submission": {
+			"main": [[{ "node": "Run review AI agent", "type": "main", "index": 0 }]]
+		},
+		"Run review AI agent": {
+			"main": [[{ "node": "Post review results", "type": "main", "index": 0 }]]
+		}
+	},
+	"active": false,
+	"settings": {
+		"executionOrder": "v1"
+	},
+	"versionId": "a40d3c36-e8aa-4b84-8593-d04c4cb895ce",
+	"meta": {
+		"templateCredsSetupCompleted": false
+	},
+	"tags": []
+}

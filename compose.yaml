@@ -1,0 +1,24 @@
+name: qamar-content-review
+
+services:
+    postgres:
+        image: postgres:17.12-alpine3.25
+        restart: unless-stopped
+        environment:
+            POSTGRES_DB: ${POSTGRES_DB:-qamar_review}
+            POSTGRES_USER: ${POSTGRES_USER:-qamar}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+            POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Set POSTGRES_APP_PASSWORD in .env}
+        ports:
+            - 127.0.0.1:5436:5432
+        volumes:
+            - postgres-data:/var/lib/postgresql/data
+            - ./database/init:/docker-entrypoint-initdb.d:ro
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+            interval: 5s
+            timeout: 5s
+            retries: 5
+
+volumes:
+    postgres-data:

@@ -1,0 +1,141 @@
+{
+  "source": "Appendix A: Rulebook",
+  "source_note": "These rules are made up and simplified for this exercise. They are not real Shariah or regulatory guidance.",
+  "regions": ["UK", "UAE"],
+  "severity_levels": {
+    "ABSOLUTE": "Cannot be published. The submission is auto-rejected.",
+    "ESCALATE": "A human expert from the named team must decide.",
+    "FIX": "A simple wording issue that Marketing can fix themselves."
+  },
+  "rules": [
+    {
+      "id": "S1",
+      "team": "Shariah",
+      "severity": "ABSOLUTE",
+      "region_scope": "ALL",
+      "region": ["UK", "UAE"],
+      "rule": "Promotes or offers interest (riba), e.g. ‘interest’, ‘APR’, ‘AER’, or a fixed interest rate on savings."
+    },
+    {
+      "id": "S2",
+      "team": "Shariah",
+      "severity": "ABSOLUTE",
+      "region_scope": "ALL",
+      "region": ["UK", "UAE"],
+      "rule": "Promotes a prohibited sector: alcohol, gambling, conventional banks, pork, or adult entertainment."
+    },
+    {
+      "id": "S3",
+      "team": "Shariah",
+      "severity": "ESCALATE",
+      "region_scope": "ALL",
+      "region": ["UK", "UAE"],
+      "rule": "Mentions crypto or digital assets in any way."
+    },
+    {
+      "id": "S4",
+      "team": "Shariah",
+      "severity": "ESCALATE",
+      "region_scope": "ALL",
+      "region": ["UK", "UAE"],
+      "rule": "Makes an absolute religious claim: ‘100% halal’, ‘guaranteed halal’, or ‘halal certified’."
+    },
+    {
+      "id": "S5",
+      "team": "Shariah",
+      "severity": "FIX",
+      "region_scope": "ALL",
+      "region": ["UK", "UAE"],
+      "rule": "Describes a product as ‘Shariah-compliant’ without the phrase ‘as certified by our Shariah Supervisory Board’."
+    },
+    {
+      "id": "F1",
+      "team": "Compliance",
+      "severity": "ABSOLUTE",
+      "region_scope": "ALL",
+      "region": ["UK", "UAE"],
+      "rule": "Guarantees returns, or says investing is ‘risk-free’ or has ‘no risk’."
+    },
+    {
+      "id": "F2",
+      "team": "Compliance",
+      "severity": "FIX",
+      "region_scope": "REGION_SPECIFIC",
+      "region": ["UK", "UAE"],
+      "rule": "The required risk warning is missing for the submission's region.",
+      "required_warning_by_region": {
+        "UK": "Capital at risk. The value of investments can go down as well as up.",
+        "UAE": "Investing involves risk."
+      }
+    },
+    {
+      "id": "F3",
+      "team": "Compliance",
+      "severity": "ESCALATE",
+      "region_scope": "ALL",
+      "region": ["UK", "UAE"],
+      "rule": "Shows a past performance figure without BOTH a time period AND the sentence ‘Past performance is not a reliable indicator of future results.’"
+    },
+    {
+      "id": "F4",
+      "team": "Compliance",
+      "severity": "FIX",
+      "region_scope": "ALL",
+      "region": ["UK", "UAE"],
+      "rule": "Uses a superlative (‘best’, ‘#1’, ‘leading’) without naming a source."
+    },
+    {
+      "id": "F5",
+      "team": "Compliance",
+      "severity": "ESCALATE",
+      "region_scope": "ALL",
+      "region": ["UK", "UAE"],
+      "rule": "Uses pressure or urgency tactics, e.g. ‘only 48 hours left’, ‘don't miss out’, or countdowns."
+    }
+  ],
+  "precedence": [
+    {
+      "id": "P1",
+      "rule": "The overall status follows the most severe finding: ABSOLUTE beats ESCALATE, which beats FIX."
+    },
+    {
+      "id": "P2",
+      "rule": "Show every finding to the user, not only the most severe one."
+    },
+    {
+      "id": "P3",
+      "rule": "Region-specific rules apply only to submissions for that region."
+    },
+    {
+      "id": "P4",
+      "rule": "If both Shariah and Compliance have ESCALATE findings, both teams must approve."
+    }
+  ],
+  "status_mapping": [
+    {
+      "condition": "At least one ABSOLUTE finding",
+      "status": "Auto-rejected",
+      "next_step": "Return to the submitter. This version cannot be approved by anyone."
+    },
+    {
+      "condition": "At least one ESCALATE finding and no ABSOLUTE finding",
+      "status": "In review",
+      "next_step": "Send to each team that has an ESCALATE finding. Approve only when every one of those teams approves."
+    },
+    {
+      "condition": "Only FIX findings",
+      "status": "Changes needed",
+      "next_step": "Return to the submitter to edit and resubmit."
+    },
+    {
+      "condition": "No findings",
+      "status": "In review",
+      "next_step": "Send to the Compliance Reviewer for final sign-off."
+    },
+    {
+      "condition": "The AI call fails, times out, or gives an unreadable answer",
+      "status": "Screening failed",
+      "next_step": "Never treat the submission as approved. Decide how a person picks it up."
+    }
+  ]
+}

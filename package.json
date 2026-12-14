@@ -1,0 +1,49 @@
+{
+	"name": "wahed-automation",
+	"version": "0.1.0",
+	"private": true,
+	"scripts": {
+		"dev": "next dev --turbopack",
+		"build": "next build",
+		"start": "next start",
+		"format:fix": "prettier . --write",
+		"format:verify": "prettier . --check",
+		"lint:fix": "eslint . --fix --max-warnings=0",
+		"lint:verify": "eslint . --max-warnings=0",
+		"typecheck:verify": "tsc --noEmit",
+		"db:setup": "sh database/setup-existing-volume.sh",
+		"prepare": "husky"
+	},
+	"dependencies": {
+		"dotenv": "18.0.10",
+		"jose": "^6.3.1",
+		"next": "16.5.1",
+		"pg": "^8.23.1",
+		"pg-boss": "12.42.0",
+		"react": "19.3.1",
+		"react-dom": "19.3.1",
+		"server-only": "0.0.1"
+	},
+	"devDependencies": {
+		"@types/node": "26.6.12",
+		"@types/pg": "^8.23.1",
+		"@types/react": "19.3.3",
+		"@types/react-dom": "19.3.0",
+		"eslint": "9.39.5",
+		"eslint-config-next": "16.5.1",
+		"eslint-config-prettier": "10.2.0",
+		"eslint-plugin-react-hooks": "7.1.1",
+		"husky": "9.1.7",
+		"lint-staged": "17.7.0",
+		"prettier": "3.10.3",
+		"typescript": "5.9.3",
+		"typescript-eslint": "8.75.0"
+	},
+	"lint-staged": {
+		"*.{js,jsx,ts,tsx,mjs,cjs}": [
+			"prettier --write",
+			"eslint --fix --max-warnings=0"
+		],
+		"*.{json,css,md,yml,yaml}": "prettier --write"
+	}
+}
