@@ -47,33 +47,12 @@ export async function enqueueSubmissionScreening(submissionId: string): Promise<
 			throw new HttpError(409, 'INVALID_STATE', 'Only pending submissions can be queued.');
 		}
 	});
-
-	try {
-		const jobId = await jobQueue.send<ScreeningJob>(screeningQueueName, { submissionId });
-		if (!jobId) {
-			throw new Error('The screening queue did not accept the job.');
-		}
-	} catch {
-		await withAutomationTransaction(submissionId, async (client) => {
-			await transitionSubmission(
-				client,
-				submissionId,
-				'PENDING',
-				'FAILED',
-				null,
-				'Screening queue failed',
-			);
-		});
-		throw new HttpError(503, 'SCREENING_QUEUE_UNAVAILABLE', 'Screening could not be queued.');
-	}
+	await forwardToScreeningWorkflow(submissionId);
 }
 
 export async function enqueueFindingsProcessing(submissionId: string): Promise<void> {
 	try {
-		const jobId = await jobQueue.send<ScreeningJob>(findingsQueueName, { submissionId });
-		if (!jobId) {
-			throw new Error('The findings queue did not accept the job.');
-		}
+		await processScreeningFindings(submissionId);
 	} catch {
 		await withAutomationTransaction(submissionId, async (client) => {
 			const { rows } = await client.query<{ status: SubmissionStatus }>(
@@ -91,7 +70,7 @@ export async function enqueueFindingsProcessing(submissionId: string): Promise<v
 				);
 			}
 		});
-		throw new HttpError(503, 'FINDINGS_QUEUE_UNAVAILABLE', 'Findings could not be queued.');
+		throw new HttpError(503, 'FINDINGS_PROCESSING_FAILED', 'Findings could not be processed.');
 	}
 }
 
